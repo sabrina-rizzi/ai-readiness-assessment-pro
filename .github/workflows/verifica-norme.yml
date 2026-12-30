@@ -1,0 +1,39 @@
+name: Verifica trimestrale delle norme
+# GitHub esegue le pianificazioni solo dal branch principale e, nei repository pubblici,
+# le sospende dopo 60 giorni senza attività: in quel caso vanno riattivate dalla scheda Actions.
+on:
+  schedule:
+    - cron: '0 8 1 1,4,7,10 *'
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  promemoria:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Verifica trimestrale delle norme
+    steps:
+      - name: Apre la issue, se non ce n'è già una aperta
+        run: |
+          open=$(gh issue list --state open --limit 200 --json title --jq '[.[] | select(.title == env.TITLE)] | length')
+          if [ "$open" -gt 0 ]; then
+            echo "C'è già una verifica aperta."
+            exit 0
+          fi
+          gh issue create --title "$TITLE" --body-file - <<'EOF'
+          Fonti da ricontrollare:
+
+          - [ ] [AI Act, testo aggiornato](https://artificialintelligenceact.eu/ai-act-explorer/): articoli 4, 5, 6, 26, 27, 50, 99, 113 e Allegato III
+          - [ ] [Regolamento (UE) 2024/1689 su EUR-Lex](https://eur-lex.europa.eu/eli/reg/2024/1689/oj): modifiche e rettifiche
+          - [ ] [Legge 132/2025](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-09-23;132): modifiche e decreti attuativi
+          - [ ] [Istat, Imprese e ICT](https://www.istat.it/comunicato-stampa/imprese-e-ict-anno-2026/): nuova edizione
+
+          Poi, nel codice:
+
+          - [ ] Correggere regole e date in `src/domain/`, se serve
+          - [ ] Aggiungere o aggiornare i casi in `evals/cases.json`
+          - [ ] Aggiungere la novità a `LAW_CHANGES`
+          - [ ] Aggiornare `RULES_CHECKED_ON`, anche se non è cambiato nulla
+          EOF

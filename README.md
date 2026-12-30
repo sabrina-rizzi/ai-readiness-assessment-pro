@@ -46,6 +46,16 @@ npm test
 
 In [`evals/cases.json`](evals/cases.json) ci sono 24 casi di riferimento con l'esito atteso. Li ho scritti insieme alle regole: controllano che restino coerenti a ogni modifica, **non misurano l'accuratezza rispetto al giudizio di un giurista**. Una revisione esterna è il prossimo passo.
 
+## Aggiornamento delle norme
+
+Le regole non si aggiornano da sole: una lettura sbagliata della legge darebbe indicazioni errate su obblighi e sanzioni. Il controllo è umano, con tre aiuti:
+
+- l'app mostra un avviso se l'ultima verifica ha più di tre mesi;
+- ogni trimestre un [workflow](.github/workflows/verifica-norme.yml) apre una issue con le fonti da ricontrollare;
+- la pagina Metodo elenca le novità già considerate e le prossime date.
+
+Dopo ogni verifica si aggiornano regole, casi di riferimento, registro (`LAW_CHANGES`) e data (`RULES_CHECKED_ON`) in `src/domain/`. I casi sono in `evals/`.
+
 ## Avvio
 
 Serve Node.js 22 o successivo.
