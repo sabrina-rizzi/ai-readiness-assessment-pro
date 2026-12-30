@@ -50,12 +50,28 @@ export function gaps(profile: Profile): Pillar[] {
     .map(([pillar]) => pillar);
 }
 
+export type Obstacle = Blocker | 'readiness';
+/** La voce che toglie più punti alla facilità di avvio. Una risposta che blocca viene sempre prima. */
+export function mainObstacle(useCase: UseCase, profile: Profile): Obstacle {
+  const [blocker] = blockers(useCase);
+  if (blocker) return blocker;
+  const ready = readiness(profile);
+  const w = feasibilityWeights(ready !== null);
+  const lost: [Obstacle, number][] = [
+    ['dataReady', (100 - percent(useCase.dataReady)) * w.dataReady],
+    ['simplicity', (100 - percent(useCase.simplicity)) * w.simplicity],
+    ['readiness', (100 - (ready ?? 0)) * w.readiness],
+  ];
+  return lost.reduce((worst, item) => (item[1] > worst[1] ? item : worst))[0];
+}
+
 export function prioritize(useCase: UseCase, level: Level, profile: Profile): Priority {
-  const value = percent(useCase.impact) * WEIGHTS.value.impact + percent(useCase.frequency) * WEIGHTS.value.frequency;
+  // Si arrotonda prima del confronto: chi legge 50 deve trovare l'esito di chi raggiunge la soglia.
+  const value = Math.round(percent(useCase.impact) * WEIGHTS.value.impact + percent(useCase.frequency) * WEIGHTS.value.frequency);
 
   const ready = readiness(profile);
   const w = feasibilityWeights(ready !== null);
-  const computed = percent(useCase.dataReady) * w.dataReady + percent(useCase.simplicity) * w.simplicity + (ready ?? 0) * w.readiness;
+  const computed = Math.round(percent(useCase.dataReady) * w.dataReady + percent(useCase.simplicity) * w.simplicity + (ready ?? 0) * w.readiness);
 
   // Le altre risposte non compensano dati assenti o un lavoro tutto da ripensare.
   const cappedBy = computed >= THRESHOLD ? blockers(useCase) : [];
@@ -69,10 +85,10 @@ export function prioritize(useCase: UseCase, level: Level, profile: Profile): Pr
     : worthIt ? (feasible ? 'start' : 'prepare')
     : feasible ? 'light' : 'park';
 
-  const near = (n: number) => Math.abs(Math.round(n) - THRESHOLD) <= BORDERLINE;
+  const near = (n: number) => Math.abs(n - THRESHOLD) <= BORDERLINE;
   return {
-    value: Math.round(value),
-    feasibility: Math.round(feasibility),
+    value,
+    feasibility,
     verdict,
     cappedBy,
     borderline: level !== 'prohibited' && (near(value) || (level !== 'high' && cappedBy.length === 0 && near(feasibility))),

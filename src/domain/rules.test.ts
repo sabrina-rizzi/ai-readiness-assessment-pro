@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import cases from '../../evals/cases.json';
 import { classify } from './classify';
 import { buildPlan } from './plan';
-import { feasibilityWeights, prioritize, readiness } from './priority';
+import { mainObstacle, feasibilityWeights, prioritize, readiness } from './priority';
 import { LAW_CHANGES, REVIEW_AFTER_DAYS, RULES_CHECKED_ON, rulesNeedReview } from './sources';
 import type { Level, Profile, Score, UseCase } from './types';
 import { emptyProfile, emptyUseCase } from './useCase';
@@ -82,6 +82,16 @@ describe('priorità', () => {
 });
 
 describe('ostacoli', () => {
+  it('con 50 punti esatti la soglia è raggiunta', () => {
+    const p = prioritize(make({ impact: 3, frequency: 3, dataReady: 1, simplicity: 3 }), 'minimal', profileWith(1));
+    expect(p).toMatchObject({ feasibility: 50, verdict: 'start' });
+  });
+  it('indica la voce che frena di più', () => {
+    const good = { impact: 3, frequency: 3, dataReady: 3, simplicity: 2 } as const;
+    expect(mainObstacle(make(good), profileWith(0))).toBe('readiness');
+    expect(mainObstacle(make({ ...good, dataReady: 1 }), emptyProfile())).toBe('dataReady');
+    expect(mainObstacle(make({ ...good, simplicity: 0 }), profileWith(0))).toBe('simplicity');
+  });
   const strong = { impact: 3, frequency: 3, dataReady: 3, simplicity: 3 };
   it.each([{ dataReady: 0 }, { simplicity: 0 }])('%j non si compensa con il resto', (gap) => {
     const p = prioritize(make({ ...strong, ...gap }), 'minimal', profileWith(3));
