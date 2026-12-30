@@ -8,12 +8,19 @@ export const WEIGHTS = {
 export const THRESHOLD = 50;
 const BORDERLINE = 5;
 
+/** Risposte che da sole impediscono di partire: con uno 0 qui la facilità di avvio resta sotto la soglia. */
+export type Blocker = 'dataReady' | 'simplicity';
+export const blockers = (useCase: UseCase): Blocker[] =>
+  (['dataReady', 'simplicity'] as const).filter((key) => useCase[key] === 0);
+
 export type Verdict = 'start' | 'prepare' | 'comply' | 'light' | 'park' | 'stop';
 
 export interface Priority {
   value: number;
   feasibility: number;
   verdict: Verdict;
+  /** Ostacoli che hanno abbassato la facilità di avvio sotto la soglia. Vuoto se non hanno cambiato nulla. */
+  cappedBy: Blocker[];
   /** Almeno un punteggio è così vicino alla soglia che una risposta diversa cambierebbe l'esito. */
   borderline: boolean;
 }
@@ -48,7 +55,11 @@ export function prioritize(useCase: UseCase, level: Level, profile: Profile): Pr
 
   const ready = readiness(profile);
   const w = feasibilityWeights(ready !== null);
-  const feasibility = percent(useCase.dataReady) * w.dataReady + percent(useCase.simplicity) * w.simplicity + (ready ?? 0) * w.readiness;
+  const computed = percent(useCase.dataReady) * w.dataReady + percent(useCase.simplicity) * w.simplicity + (ready ?? 0) * w.readiness;
+
+  // Le altre risposte non compensano dati assenti o un lavoro tutto da ripensare.
+  const cappedBy = computed >= THRESHOLD ? blockers(useCase) : [];
+  const feasibility = cappedBy.length > 0 ? THRESHOLD - 1 : computed;
 
   const worthIt = value >= THRESHOLD;
   const feasible = feasibility >= THRESHOLD;
@@ -63,6 +74,7 @@ export function prioritize(useCase: UseCase, level: Level, profile: Profile): Pr
     value: Math.round(value),
     feasibility: Math.round(feasibility),
     verdict,
-    borderline: level !== 'prohibited' && (near(value) || (level !== 'high' && near(feasibility))),
+    cappedBy,
+    borderline: level !== 'prohibited' && (near(value) || (level !== 'high' && cappedBy.length === 0 && near(feasibility))),
   };
 }

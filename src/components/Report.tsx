@@ -34,6 +34,15 @@ export function Report({ useCase, profile, onRemove }: { useCase: UseCase; profi
           {!prohibited && <Scores useCase={useCase} profile={profile} priority={priority} />}
         </dl>
         {!prohibited && <a className="no-print" href="#/metodo">{t('Come si calcolano i punteggi', 'How the scores are calculated')}</a>}
+        {!prohibited && priority.cappedBy.length > 0 && (
+          <p className="note">
+            {t('La facilità di avvio si ferma a 49:', 'Ease of starting stops at 49:')}{' '}
+            {priority.cappedBy.map((b) => (b === 'dataReady'
+              ? t('i dati necessari non ci sono ancora', 'the data you need does not exist yet')
+              : t('il lavoro di oggi va ripensato', 'today’s work must be rethought'))).join(t(' e ', ' and '))}.{' '}
+            {t('Le altre risposte non bastano a compensare.', 'The other answers cannot make up for it.')}
+          </p>
+        )}
         {priority.borderline && <p className="note">{t('Il risultato è vicino alla soglia: una sola risposta diversa può cambiare la priorità.', 'The result is close to the threshold: a single different answer could change the priority.')}</p>}
         {rulesNeedReview(today) && (
           <p className="note">{t(`Regole verificate l’ultima volta il ${date(RULES_CHECKED_ON)}: controlla se nel frattempo la legge è cambiata.`, `Rules last checked on ${date(RULES_CHECKED_ON)}: see whether the law has changed since.`)}</p>

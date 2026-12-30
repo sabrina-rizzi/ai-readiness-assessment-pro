@@ -1,4 +1,4 @@
-import { gaps, type Priority } from './priority';
+import { blockers, gaps, type Blocker, type Priority } from './priority';
 import { tx, type Classification, type Pillar, type Profile, type Text, type UseCase } from './types';
 
 export interface Task {
@@ -26,6 +26,9 @@ const GAP_TASK: Record<Pillar, Omit<Task, 'id'>> = {
   governance: { owner: OWNER.management, title: tx('Fai un elenco degli strumenti AI già in uso', 'List the AI tools already in use'), done: tx('Un registro e una pagina di regole condivise', 'A register and one page of shared rules') },
 };
 
+/** Che cosa fare per prima cosa quando una risposta impedisce di partire. */
+const BLOCKER_GAP: Record<Blocker, Pillar> = { dataReady: 'data', simplicity: 'process' };
+
 export function buildPlan(useCase: UseCase, result: Classification, priority: Priority, profile: Profile): Plan {
   if (result.level === 'prohibited') {
     return [[
@@ -42,7 +45,8 @@ export function buildPlan(useCase: UseCase, result: Classification, priority: Pr
   ];
   if (high) first.push({ id: 'legalCheck', owner: OWNER.privacy, title: tx('Fai confermare la classificazione', 'Have the classification confirmed'), done: tx('Esito scritto di un legale o consulente', 'Written outcome from a lawyer or adviser') });
   if (useCase.role === 'deployer') first.push({ id: 'vendor', owner: OWNER.it, title: tx('Chiedi i documenti al fornitore', 'Ask the vendor for documentation'), done: tx('Istruzioni, uso dei dati, sede dei server e ruolo AI Act', 'Instructions, data use, server location and AI Act role') });
-  for (const pillar of gaps(profile).slice(0, 2)) first.push({ id: `gap-${pillar}`, ...GAP_TASK[pillar] });
+  const urgent = blockers(useCase).map((b) => BLOCKER_GAP[b]);
+  for (const pillar of [...new Set([...urgent, ...gaps(profile)])].slice(0, 2)) first.push({ id: `gap-${pillar}`, ...GAP_TASK[pillar] });
 
   const second: Task[] = [
     { id: 'literacy', owner: OWNER.lead, title: tx('Forma chi partecipa alla prova', 'Train the people in the trial'), done: tx('Sessione svolta su limiti, errori tipici e dati da non inserire', 'Session held on limits, typical errors and data not to enter') },

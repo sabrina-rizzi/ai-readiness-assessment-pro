@@ -35,6 +35,8 @@ export function Method() {
         `Expected benefit says how much you gain if the project works: it combines impact (${pct(value.impact)}) and frequency (${pct(value.frequency)}). Ease of starting says how easy it is to begin now: it combines available data (${pct(feasibility.dataReady)}), simplicity (${pct(feasibility.simplicity)}) and company readiness (${pct(feasibility.readiness)}). The threshold is 50 out of 100. Until you complete the company profile, only data and simplicity count.`)}</p>
       <p>{t(`Ogni risposta vale da 0 a 3 punti. Per esempio, 2 su 3 di impatto e 3 su 3 di frequenza danno ${example} su 100 di beneficio atteso.`,
         `Each answer is worth 0 to 3 points. For example, 2 out of 3 for impact and 3 out of 3 for frequency give an expected benefit of ${example} out of 100.`)}</p>
+      <p>{t('Due risposte fermano da sole la facilità di avvio a 49: i dati non ci sono, oppure il lavoro va ripensato del tutto. Il resto non può compensarle.',
+        'Two answers alone stop ease of starting at 49: the data does not exist, or the work must be completely rethought. Nothing else can make up for them.')}</p>
       <p>{t('Pesi e soglia sono una mia scelta di progetto, non uno standard. Quando un punteggio è vicino alla soglia, il report lo segnala.', 'Weights and threshold are my own design choice, not a standard. When a score is close to the threshold, the report says so.')}</p>
       <h2>{t('Gli aggiornamenti della legge', 'Changes in the law')}</h2>
       <p>{t(`Fonti normative verificate il ${date(RULES_CHECKED_ON)}. Le novità si leggono e si inseriscono a mano: nessun aggiornamento è automatico.`, `Legal sources checked on ${date(RULES_CHECKED_ON)}. Changes are read and entered by hand: no update is automatic.`)}</p>

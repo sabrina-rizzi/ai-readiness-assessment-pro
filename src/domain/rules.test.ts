@@ -81,6 +81,24 @@ describe('priorità', () => {
   });
 });
 
+describe('ostacoli', () => {
+  const strong = { impact: 3, frequency: 3, dataReady: 3, simplicity: 3 };
+  it.each([{ dataReady: 0 }, { simplicity: 0 }])('%j non si compensa con il resto', (gap) => {
+    const p = prioritize(make({ ...strong, ...gap }), 'minimal', profileWith(3));
+    expect(p).toMatchObject({ feasibility: 49, verdict: 'prepare', borderline: false });
+    expect(p.cappedBy).toHaveLength(1);
+  });
+  it('se la facilità è già sotto la soglia non cambia nulla', () => {
+    expect(prioritize(make({ ...strong, dataReady: 0 }), 'minimal', emptyProfile())).toMatchObject({ feasibility: 42, verdict: 'prepare', cappedBy: [] });
+  });
+  it('il piano parte dai dati quando mancano', () => {
+    const c = make({ ...strong, dataReady: 0 });
+    const result = classify(c);
+    const [first] = buildPlan(c, result, prioritize(c, result.level, profileWith(3)), profileWith(3));
+    expect(first.map((t) => t.id)).toContain('gap-data');
+  });
+});
+
 describe('pesi e aggiornamento delle norme', () => {
   it('i pesi mostrati sommano sempre a 100', () => {
     for (const hasProfile of [true, false]) {
