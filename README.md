@@ -1,75 +1,107 @@
-# 🤖 AI Readiness Assessment Pro (v2.1)
+# Vaglio
 
-[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ai-readiness-pro.streamlit.app/)
-[![EU AI Act Compliant](https://img.shields.io/badge/EU%20AI%20Act-Aligned-blue)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)
+**Valuta un progetto AI prima di investirci.** Rispondi a poche domande su un'idea concreta e ottieni il livello di rischio secondo l'AI Act, la priorità rispetto agli altri progetti e un piano a 90 giorni.
 
-## 🇮🇹 Panoramica
-**AI Readiness Assessment Pro** è uno strumento analitico di livello professionale progettato per valutare la maturità digitale delle organizzazioni nell'adozione dell'Intelligenza Artificiale. Sviluppato con un approccio **Ethics-by-Design**, il tool integra i requisiti del **Regolamento UE 2024/1689 (AI Act)**.
+> *Sift an AI project before investing in it: AI Act risk level, priority and a 90-day plan. The app is available in Italian and English.*
 
-## 🇬🇧 Overview
-**AI Readiness Assessment Pro** is a professional-grade tool designed to evaluate organizational readiness for AI adoption. Built with an **Ethics-by-Design** and **Privacy-by-Design** philosophy, it aligns with the **EU AI Act**.
+![La pagina iniziale con i quattro setacci del rischio](docs/home.png)
 
----
+## Il problema
 
-## ✨ Key Features / Funzionalità Chiave
+Una piccola impresa che vuole usare l'AI raramente si chiede "quanto siamo maturi?". Si chiede: *questo progetto posso farlo? Conviene? Da dove comincio?*
 
-### 🏛️ 6 Pillars of Maturity / 6 Pilastri della Maturità
-1. **Strategy & Governance**: AI alignment with goals / Allineamento strategico e visione.
-2. **Data Ecosystem**: Quality and availability / Qualità e governance dei dati.
-3. **Processes & Operations**: Workflow integration / Integrazione nei workflow.
-4. **Talent & Culture**: Skills and change management / Competenze e gestione del cambiamento.
-5. **Infrastructure**: Scalability and resources / Scalabilità e risorse tecnologiche.
-6. **Ethics & Compliance**: Bias mitigation and AI Act / Mitigazione dei bias e allineamento all'EU AI Act.
+La versione precedente (tag [`v2.1`](../../tree/v2.1), in Streamlit) rispondeva alla prima domanda con un punteggio. Questa risponde alle altre tre.
 
-### 📊 Advanced Analytics / Analisi Avanzate
-- **Dynamic Radar Charts**: Real-time visualization vs industry benchmarks (Finance, SME, Retail) / Visualizzazione in tempo reale rispetto ai benchmark di settore.
-- **What-If Simulator**: Interactive modeling to predict investment impact / Modellazione interattiva per prevedere l'impatto degli investimenti.
-- **Professional Export**: PDF Executive Summary and Excel reports / Generazione di report completi in PDF ed Excel.
+## Come funziona
 
-### 🔐 Security & Privacy / Sicurezza e Privacy
-- **Zero-Data Retention**: Purely in-session processing (RAM). No data sent to external servers / Elaborazione esclusivamente in-session. Nessun dato inviato esternamente.
-- **Transparency**: Documented scoring logic based on OECD/NIST / Logica di scoring documentata e conforme a framework OECD/NIST.
+1. **Rischio.** Il progetto passa quattro controlli, dal più grave al meno grave: pratiche vietate, alto rischio, trasparenza, rischio minimo. Il primo che trova qualcosa lo ferma e mostra l'articolo di legge.
+2. **Priorità.** Beneficio atteso e facilità di avvio, tenendo conto di quanto è pronta l'azienda.
+3. **Piano.** Attività, responsabili e risultati attesi per 90 giorni, più gli obblighi con le date di applicazione.
 
-### 📊 Score Interpretation Guide / Guida all'Interpretazione dello Score
-The final score reflects the organization's alignment with digital maturity frameworks and EU AI Act requirements. / Il punteggio riflette il posizionamento rispetto ai framework di maturità e ai requisiti dell'AI Act.
+Il report si stampa o si salva in PDF.
 
-| Score | Maturity Level / Livello | Strategic Description / Descrizione |
-| :--- | :--- | :--- |
-| **0 - 25%** | 🔴 **Ad-hoc** | Isolated processes, low risk awareness. Reactive approach. / Processi isolati, approccio reattivo. |
-| **26 - 50%** | 🟠 **Opportunistic** | Early experiments, lack of central governance. / Primi esperimenti, manca una governance centrale. |
-| **51 - 75%** | 🟡 **Systematic** | Defined strategy, structured data, rigorous ethics. / Strategia definita, dati strutturati e attenzione all'etica. |
-| **76 - 100%** | 🟢 **Transformational** | AI integrated in core business, EU AI Act compliant. / AI integrata nel core business, piena conformità UE. |
+## Scelte di progetto
 
----
+| Scelta | Perché |
+|---|---|
+| **Regole al posto di un chatbot** | Su un tema legale servono risposte ripetibili, verificabili e testabili |
+| **Tutto nel browser** | Nessun account, nessun server: le risposte non lasciano il dispositivo |
+| **Dati Istat come contesto, non come voto** | La v2 confrontava con benchmark senza fonte. Istat misura l'adozione, non la maturità: usarla come punteggio sarebbe scorretto |
+| **Pesi e soglie dichiarati** | Sono una scelta mia, non uno standard. Il report avvisa quando il risultato è vicino alla soglia |
+| **Da Streamlit a React** | La demo andava in sleep e i dati passavano dal server, contrariamente a quanto dichiarato |
 
-## 🔧 Installation & Setup
+## Che cosa è cambiato dalla v2
+
+- La governance debole ora genera sempre un'azione: prima un nome sbagliato nel codice la escludeva dalle raccomandazioni.
+- La scala va davvero da 0 a 100: prima il minimo possibile era 17.
+- Le sanzioni sono distinte per tipo di violazione: il 7% riguarda solo le pratiche vietate.
+- Le regole tengono conto del Regolamento (UE) 2026/1744, che ha modificato l'AI Act.
+- Gli esempi sono dichiaratamente inventati e non citano aziende reali.
+
+## Test
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/sabrina-rizzi/ai-readiness-assessment-pro.git
-cd ai-readiness-assessment-pro
-
-# 2. Setup Virtual Environment
-python -m venv venv
-# Windows:
-.\venv\Scripts\activate
-
-# 3. Install Dependencies
-pip install -r requirements.txt
-
-# 4. Launch the Application
-streamlit run app_improved.py
+npm test
 ```
 
+In [`evals/cases.json`](evals/cases.json) ci sono 24 casi di riferimento con l'esito atteso. Li ho scritti insieme alle regole: controllano che restino coerenti a ogni modifica, **non misurano l'accuratezza rispetto al giudizio di un giurista**. Una revisione esterna è il prossimo passo.
+
+## Avvio
+
+Serve Node.js 22 o successivo.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm run build` crea in `dist/` un sito statico, pubblicabile su qualsiasi hosting.
+
+Per rigenerare i dati Istat dalle [tavole ufficiali](https://www.istat.it/comunicato-stampa/imprese-e-ict-anno-2026/):
+
+```bash
+pip install -r scripts/requirements.txt
+python scripts/build_istat.py Tavole-ICT-imprese_2026.xlsx
+```
+
+## Struttura
+
+```
+src/domain/      regole, priorità, piano e salvataggio (senza interfaccia)
+src/content.ts   domande e testi in italiano e inglese
+src/components/  interfaccia React
+src/data/        dati Istat generati dallo script
+evals/           casi di riferimento
+scripts/         estrazione dei dati Istat in Python
+```
+
+## Commit
+
+Il progetto segue [Conventional Commits](https://www.conventionalcommits.org/), con i messaggi in italiano: `fix(report): tiene unito il piano nel PDF`. Tipi e aree sono in [.gitmessage](.gitmessage). Per attivare il modello dopo aver clonato il progetto:
+
+```bash
+git config commit.template .gitmessage
+```
+
+## Limiti
+
+- È un orientamento iniziale, non consulenza legale.
+- Copre le situazioni più comuni per una PMI, non ogni eccezione.
+- Non copre i modelli AI per finalità generali né le norme specifiche di sanità, finanza e pubblica sicurezza.
+
+## Prossimi passi
+
+- [ ] Descrizione libera del progetto, che compila il questionario e resta modificabile
+- [ ] Domande sul report, con risposte basate solo sugli articoli citati
+- [ ] Prova con 3-5 imprese e revisione dei casi da parte di un esperto
+
+## Fonti
+
+- [Regolamento (UE) 2024/1689 (AI Act)](https://eur-lex.europa.eu/eli/reg/2024/1689/oj), consultato nel [testo aggiornato](https://artificialintelligenceact.eu/ai-act-explorer/)
+- [Regolamento (UE) 2026/1744](http://data.europa.eu/eli/reg/2026/1744/oj)
+- [Legge 23 settembre 2025, n. 132](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-09-23;132)
+- [Istat, Imprese e ICT, anno 2026](https://www.istat.it/comunicato-stampa/imprese-e-ict-anno-2026/)
+
 ---
 
-## 👤 Author
-**Sabrina Rizzi** - AI & Digital Strategy Enthusiast  
-*In formazione presso ITS Digital Academy Mario Volpato.*
-
-- [🌐 Professional Website](https://sabrina-rizzi.github.io/)
-- [🔗 LinkedIn Profile](http://www.linkedin.com/in/sabrina-rizzi14)
-
----
-
-*AI Readiness Assessment Pro © 2026 Sabrina Rizzi*
+Progetto di **Sabrina Rizzi** · [Sito](https://sabrina-rizzi.github.io/) · [LinkedIn](https://www.linkedin.com/in/sabrina-rizzi14)

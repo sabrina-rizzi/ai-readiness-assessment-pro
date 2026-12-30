@@ -1,0 +1,121 @@
+{
+  "source": "Istat, Imprese e ICT - Anno 2026",
+  "url": "https://www.istat.it/comunicato-stampa/imprese-e-ict-anno-2026/",
+  "published": "2026-12-15",
+  "sectors": {
+    "manufacturing": {
+      "ai": 27.8,
+      "analytics": 35.0,
+      "cloud": 74.2,
+      "software": 67.2,
+      "ictTraining": 17.5
+    },
+    "construction": {
+      "ai": 25.1,
+      "analytics": 23.4,
+      "cloud": 71.7,
+      "software": 47.5,
+      "ictTraining": 10.4
+    },
+    "commerce": {
+      "ai": 28.8,
+      "analytics": 46.0,
+      "cloud": 70.6,
+      "software": 68.5,
+      "ictTraining": 17.7
+    },
+    "transport": {
+      "ai": 23.4,
+      "analytics": 32.9,
+      "cloud": 72.9,
+      "software": 53.3,
+      "ictTraining": 14.5
+    },
+    "accommodation": {
+      "ai": 37.3,
+      "analytics": 53.1,
+      "cloud": 74.3,
+      "software": 74.9,
+      "ictTraining": 22.9
+    },
+    "restaurants": {
+      "ai": 18.6,
+      "analytics": 26.1,
+      "cloud": 62.9,
+      "software": 35.5,
+      "ictTraining": 9.1
+    },
+    "ict": {
+      "ai": 71.7,
+      "analytics": 47.8,
+      "cloud": 85.9,
+      "software": 75.7,
+      "ictTraining": 61.0
+    },
+    "realEstate": {
+      "ai": 27.5,
+      "analytics": 27.2,
+      "cloud": 78.4,
+      "software": 64.6,
+      "ictTraining": 16.0
+    },
+    "professional": {
+      "ai": 53.6,
+      "analytics": 35.8,
+      "cloud": 84.6,
+      "software": 69.5,
+      "ictTraining": 30.6
+    },
+    "businessServices": {
+      "ai": 31.1,
+      "analytics": 32.1,
+      "cloud": 69.5,
+      "software": 51.6,
+      "ictTraining": 15.4
+    },
+    "travel": {
+      "ai": 53.5,
+      "analytics": 51.7,
+      "cloud": 80.4,
+      "software": 75.5,
+      "ictTraining": 28.7
+    },
+    "all": {
+      "ai": 29.5,
+      "analytics": 35.2,
+      "cloud": 72.5,
+      "software": 59.8,
+      "ictTraining": 17.5
+    }
+  },
+  "sizes": {
+    "10-49": {
+      "ai": 26.8,
+      "analytics": 31.6,
+      "cloud": 71.3,
+      "software": 56.7,
+      "ictTraining": 14.1
+    },
+    "50-99": {
+      "ai": 41.1,
+      "analytics": 52.9,
+      "cloud": 75.7,
+      "software": 75.6,
+      "ictTraining": 30.1
+    },
+    "100-249": {
+      "ai": 50.3,
+      "analytics": 64.3,
+      "cloud": 84.2,
+      "software": 83.7,
+      "ictTraining": 47.6
+    },
+    "250+": {
+      "ai": 68.0,
+      "analytics": 75.8,
+      "cloud": 90.0,
+      "software": 91.8,
+      "ictTraining": 66.6
+    }
+  }
+}

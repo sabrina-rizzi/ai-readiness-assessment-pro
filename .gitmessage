@@ -1,0 +1,21 @@
+
+# tipo(area): messaggio        https://www.conventionalcommits.org/
+#
+# Esempi:
+#   fix(report): tiene unito il piano a 90 giorni nel PDF
+#   feat(regole): aggiunge un divieto dell'art. 5
+#
+# Tipo: feat      nuova funzione
+#       fix       correzione di un errore
+#       docs      documentazione
+#       style     formattazione del codice, non la grafica dell'app
+#       refactor  codice riorganizzato, stesso comportamento
+#       test      test
+#       chore     manutenzione e configurazione
+#
+# Area (facoltativa): regole, questionario, report, progetti, azienda,
+#                     home, metodo, dati, grafica
+#
+# Messaggio: che cosa cambia, in una riga breve e senza punto finale.
+# Aggiungi ! prima dei due punti se la modifica rompe con la versione precedente.
+# Se serve spiegare il perché, lascia una riga vuota e scrivilo sotto.

@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest';
+import cases from '../../evals/cases.json';
+import { classify } from './classify';
+import { buildPlan } from './plan';
+import { prioritize, readiness } from './priority';
+import type { Level, Profile, Score, UseCase } from './types';
+import { emptyProfile, emptyUseCase } from './useCase';
+
+const make = (input: object): UseCase => ({
+  ...emptyUseCase('test'), areas: ['none'], redFlags: ['none'], exposure: ['none'], ...input,
+});
+const profileWith = (score: Score): Profile => ({
+  sector: 'all', size: '10-49',
+  answers: { strategy: score, data: score, process: score, people: score, systems: score, governance: score },
+});
+
+describe('classificazione: casi di riferimento', () => {
+  it.each(cases)('$id', ({ input, expected }) => {
+    const result = classify(make(input));
+    const ids = result.obligations.map((o) => o.id);
+    expect(result.level).toBe(expected.level);
+    expect(result.possibleExemption).toBe(expected.exemption);
+    expect(ids).toEqual(expect.arrayContaining(expected.obligations ?? []));
+    if (expected.from) expect(result.obligations.map((o) => o.from)).toContain(expected.from);
+  });
+});
+
+describe('classificazione: proprietà generali', () => {
+  it('il percorso si ferma in un solo punto e cita una fonte', () => {
+    for (const { input } of cases) {
+      const caught = classify(make(input)).trace.filter((s) => s.outcome === 'caught');
+      expect(caught).toHaveLength(1);
+      expect(caught[0]!.sources.length).toBeGreaterThan(0);
+    }
+  });
+  it('un segnale di divieto prevale su tutto il resto', () => {
+    for (const { input } of cases) {
+      expect(classify(make({ ...input, redFlags: ['manipulation'] })).level).toBe('prohibited');
+    }
+  });
+  it('la deroga non vale mai per i componenti di sicurezza', () => {
+    const c = make({ areas: ['hiring', 'productSafety'], decision: 'preparatory', profiling: 'no' });
+    expect(classify(c).possibleExemption).toBe(false);
+  });
+  it('gli obblighi non hanno duplicati', () => {
+    for (const { input } of cases) {
+      const ids = classify(make(input)).obligations.map((o) => o.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
+  });
+  it('gli studi professionali devono informare i clienti', () => {
+    expect(classify(make({ role: 'deployer' }), 'professional').obligations.map((o) => o.id)).toContain('italianProfessions');
+  });
+});
+
+describe('priorità', () => {
+  const scored = (score: Score) => make({ impact: score, frequency: score, dataReady: score, simplicity: score });
+
+  it('la scala va davvero da 0 a 100', () => {
+    expect(readiness(profileWith(0))).toBe(0);
+    expect(readiness(profileWith(3))).toBe(100);
+    expect(prioritize(scored(0), 'minimal', profileWith(0))).toMatchObject({ value: 0, feasibility: 0, verdict: 'park' });
+    expect(prioritize(scored(3), 'minimal', profileWith(3))).toMatchObject({ value: 100, feasibility: 100, verdict: 'start' });
+  });
+  it('senza profilo aziendale la fattibilità resta su scala 0-100', () => {
+    expect(readiness(emptyProfile())).toBeNull();
+    expect(prioritize(scored(3), 'minimal', emptyProfile()).feasibility).toBe(100);
+  });
+  it('un progetto vietato si ferma anche se vale molto, e uno ad alto rischio non parte subito', () => {
+    const verdict = (level: Level) => prioritize(scored(3), level, profileWith(3)).verdict;
+    expect(verdict('prohibited')).toBe('stop');
+    expect(verdict('high')).toBe('comply');
+  });
+  it('segnala gli esiti vicini alla soglia', () => {
+    const c = make({ impact: 1, frequency: 2, dataReady: 3, simplicity: 3 });
+    expect(prioritize(c, 'minimal', profileWith(3))).toMatchObject({ value: 47, borderline: true });
+    // Stesso criterio del numero mostrato: 45 è già vicino a 50.
+    const stock = make({ impact: 3, frequency: 2, dataReady: 2, simplicity: 1 });
+    expect(prioritize(stock, 'minimal', profileWith(1))).toMatchObject({ feasibility: 45, verdict: 'prepare', borderline: true });
+  });
+});
+
+describe('piano', () => {
+  const planFor = (input: object, profile: Profile) => {
+    const c = make(input);
+    const result = classify(c);
+    return buildPlan(c, result, prioritize(c, result.level, profile), profile);
+  };
+  it('per un progetto vietato non propone fasi successive', () => {
+    const [first, second, third] = planFor({ redFlags: ['socialScoring'] }, profileWith(3));
+    expect(first.length).toBeGreaterThan(0);
+    expect([second, third]).toEqual([[], []]);
+  });
+  it('una governance debole genera sempre un’azione (nella v2 mancava)', () => {
+    const profile = profileWith(3);
+    profile.answers.governance = 0;
+    expect(planFor({ role: 'deployer' }, profile)[0].map((t) => t.id)).toContain('gap-governance');
+  });
+  it('non prova un sistema ad alto rischio direttamente sulle persone', () => {
+    const ids = planFor({ areas: ['hiring'], impact: 3, frequency: 3 }, profileWith(3)).flat().map((t) => t.id);
+    expect(ids).toContain('shadow');
+    expect(ids).not.toContain('pilot');
+  });
+});
