@@ -6,7 +6,7 @@ import { ProfileForm } from './components/ProfileForm';
 import { Report } from './components/Report';
 import { Wizard } from './components/Wizard';
 import { EXAMPLES, PRODUCT_NAME } from './content';
-import { load, save, type AppState } from './domain/storage';
+import { clearDraft, load, loadDraft, save, type AppState } from './domain/storage';
 import type { UseCase } from './domain/types';
 import { emptyUseCase } from './domain/useCase';
 import { LangContext } from './i18n';
@@ -47,6 +47,7 @@ export function App() {
     go(`progetto/${useCase.id}`);
   };
   const removeCase = (caseId: string) => {
+    if (loadDraft(`modifica/${caseId}`)) clearDraft();
     setState((s) => ({ ...s, cases: s.cases.filter((c) => c.id !== caseId) }));
     go('progetti');
   };
@@ -63,10 +64,10 @@ export function App() {
   const view =
     page === '' ? <Home hasCases={state.cases.length > 0} />
     : page === 'nuovo' ? (
-      <Wizard key={id || 'new'} profile={state.profile} onSave={saveCase}
+      <Wizard key={id || 'new'} slot={`nuovo/${id}`} profile={state.profile} onSave={saveCase}
         initial={template ? { ...template.useCase, id: crypto.randomUUID(), name: template.label[lang] } : emptyUseCase(crypto.randomUUID())} />
     )
-    : page === 'modifica' && selected ? <Wizard key={id} profile={state.profile} onSave={saveCase} initial={selected} />
+    : page === 'modifica' && selected ? <Wizard key={id} slot={`modifica/${id}`} profile={state.profile} onSave={saveCase} initial={selected} />
     : page === 'progetto' && selected ? <Report useCase={selected} profile={state.profile} onRemove={() => removeCase(selected.id)} />
     : page === 'azienda' ? <ProfileForm profile={state.profile} onChange={(profile) => setState((s) => ({ ...s, profile }))} />
     : page === 'metodo' ? <Method />

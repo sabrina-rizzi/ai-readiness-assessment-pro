@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { LEVEL_NAME, VERDICT } from '../content';
 import { classify } from '../domain/classify';
 import { prioritize, type Verdict } from '../domain/priority';
-import { initialState, parseState, type AppState } from '../domain/storage';
+import { clearDraft, initialState, MAX_IMPORT_BYTES, mergeImport, type AppState } from '../domain/storage';
+import type { Profile } from '../domain/types';
 import { useT } from '../i18n';
 
 const ORDER: Verdict[] = ['start', 'comply', 'prepare', 'light', 'park', 'stop'];
@@ -12,6 +13,7 @@ export function Portfolio({ state, onReplace }: { state: AppState; onReplace: (s
   const file = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [otherProfile, setOtherProfile] = useState<Profile | null>(null);
 
   const rows = state.cases
     .map((useCase) => {
@@ -33,14 +35,17 @@ export function Portfolio({ state, onReplace }: { state: AppState; onReplace: (s
   };
   const importData = async (selected: File | undefined) => {
     if (!selected) return;
+    setOtherProfile(null);
     try {
-      const imported = parseState(JSON.parse(await selected.text()));
-      if (imported.cases.length === 0) throw new Error('empty');
-      const ids = new Set(imported.cases.map((c) => c.id));
-      onReplace({ ...state, cases: [...state.cases.filter((c) => !ids.has(c.id)), ...imported.cases] });
-      setMessage(t(`Progetti importati: ${imported.cases.length}.`, `Projects imported: ${imported.cases.length}.`));
+      if (selected.size > MAX_IMPORT_BYTES) throw new Error('size');
+      const result = mergeImport(state, JSON.parse(await selected.text()));
+      if (!result) throw new Error('empty');
+      onReplace(result.state);
+      setOtherProfile(result.otherProfile);
+      setMessage(t(`Progetti importati: ${result.cases}.`, `Projects imported: ${result.cases}.`)
+        + (result.profileRestored ? t(' Ripristinato anche il profilo dell’azienda.', ' The company profile was restored too.') : ''));
     } catch {
-      setMessage(t('Nessun progetto valido nel file. Scegli un file esportato da questa pagina.', 'No valid projects in the file. Choose a file exported from this page.'));
+      setMessage(t('File non valido o troppo grande. Scegli un file esportato da questa pagina, con al massimo 200 progetti.', 'Invalid or oversized file. Choose a file exported from this page, with at most 200 projects.'));
     }
   };
   const importButton = (
@@ -50,13 +55,28 @@ export function Portfolio({ state, onReplace }: { state: AppState; onReplace: (s
     </>
   );
 
+  const feedback = (
+    <>
+      <p role="status">{message}</p>
+      {otherProfile && (
+        <div className="note">
+          <p>{t('Il file contiene un profilo dell’azienda diverso dal tuo. Quale vuoi tenere?', 'The file contains a company profile that differs from yours. Which one do you want to keep?')}</p>
+          <div className="actions">
+            <button type="button" className="textlink" onClick={() => setOtherProfile(null)}>{t('Tieni il mio', 'Keep mine')}</button>
+            <button type="button" className="textlink" onClick={() => { onReplace({ ...state, profile: otherProfile }); setOtherProfile(null); }}>{t('Usa quello del file', 'Use the one in the file')}</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   if (rows.length === 0) {
     return (
       <section className="empty">
         <h1>{t('Quale progetto valuti per primo?', 'Which project will you assess first?')}</h1>
         <p className="lead">{t('Aggiungine almeno due o tre: qui potrai confrontarli e scegliere da dove partire.', 'Add at least two or three: here you can compare them and choose where to start.')}</p>
         <div className="actions"><a className="button" href="#/nuovo">{t('Valuta un progetto', 'Assess a project')}</a>{importButton}</div>
-        <p role="status">{message}</p>
+        {feedback}
       </section>
     );
   }
@@ -101,14 +121,14 @@ export function Portfolio({ state, onReplace }: { state: AppState; onReplace: (s
         {importButton}
         {confirming ? (
           <>
-            <button type="button" className="button danger" onClick={() => onReplace({ ...initialState(), lang: state.lang })}>{t('Sì, cancella progetti e profilo', 'Yes, delete projects and profile')}</button>
+            <button type="button" className="button danger" onClick={() => { clearDraft(); setConfirming(false); onReplace({ ...initialState(), lang: state.lang }); }}>{t('Sì, cancella progetti e profilo', 'Yes, delete projects and profile')}</button>
             <button type="button" className="button quiet" autoFocus onClick={() => setConfirming(false)}>{t('Annulla', 'Cancel')}</button>
           </>
         ) : (
           <button type="button" className="textlink" onClick={() => setConfirming(true)}>{t('Cancella tutti i dati', 'Delete all data')}</button>
         )}
       </div>
-      <p role="status">{message}</p>
+      {feedback}
     </section>
   );
 }

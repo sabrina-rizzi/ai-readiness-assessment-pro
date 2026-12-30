@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { AREAS, CASE_SCORES, DECISIONS, EXPOSURES, PERSONAL_DATA, PROFILING, RED_FLAGS, ROLES } from '../content';
 import { classify } from '../domain/classify';
-import { missingSteps } from '../domain/storage';
+import { clearDraft, loadDraft, missingSteps, saveDraft } from '../domain/storage';
 import { tx, type Profile, type UseCase } from '../domain/types';
 import { hasHighRiskArea } from '../domain/useCase';
 import { useT } from '../i18n';
@@ -15,11 +15,13 @@ const STEPS = [
   tx('Quanto conviene', 'Is it worth it'),
 ];
 
-export function Wizard({ initial, profile, onSave }: { initial: UseCase; profile: Profile; onSave: (useCase: UseCase) => void }) {
+export function Wizard({ initial, slot, profile, onSave }: { initial: UseCase; slot: string; profile: Profile; onSave: (useCase: UseCase) => void }) {
   const t = useT();
   const nameId = useId();
-  const [draft, setDraft] = useState(initial);
-  const [step, setStep] = useState(0);
+  const [saved] = useState(() => loadDraft(slot));
+  const [resumed, setResumed] = useState(saved !== null);
+  const [draft, setDraft] = useState(saved?.useCase ?? initial);
+  const [step, setStep] = useState(saved?.step ?? 0);
   const [showErrors, setShowErrors] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -34,14 +36,19 @@ export function Wizard({ initial, profile, onSave }: { initial: UseCase; profile
     if (showErrors) form.current?.querySelector<HTMLElement>('[data-invalid] input')?.focus();
   }, [showErrors]);
 
-  const update = (patch: Partial<UseCase>) => { setShowErrors(false); setDraft((d) => ({ ...d, ...patch })); };
+  const update = (patch: Partial<UseCase>) => {
+    const useCase = { ...draft, ...patch };
+    setShowErrors(false);
+    setDraft(useCase);
+    saveDraft(slot, { useCase, step });
+  };
+  const goTo = (target: number) => { setShowErrors(false); setStep(target); saveDraft(slot, { useCase: draft, step: target }); };
+  const restart = () => { clearDraft(); setResumed(false); setShowErrors(false); setDraft(initial); setStep(0); };
   const next = () => {
     if (missingSteps(draft).includes(step)) { setShowErrors(true); return; }
-    setShowErrors(false);
-    if (step < STEPS.length - 1) setStep(step + 1);
-    else onSave({ ...draft, name: draft.name.trim() });
+    if (step < STEPS.length - 1) goTo(step + 1);
+    else { clearDraft(); onSave({ ...draft, name: draft.name.trim() }); }
   };
-  const back = () => { setShowErrors(false); setStep(step - 1); };
   const trace = draft.areas.length > 0 || draft.redFlags.length > 0 ? classify(draft, profile.sector).trace : null;
 
   return (
@@ -51,6 +58,10 @@ export function Wizard({ initial, profile, onSave }: { initial: UseCase; profile
         <progress value={step + 1} max={STEPS.length} aria-hidden="true" />
         <h1 ref={heading} tabIndex={-1}>{t(STEPS[step]!)}</h1>
 
+        {resumed && (
+          <p className="note">{t('Abbiamo ripreso le risposte non ancora salvate.', 'We picked up your unsaved answers.')}{' '}
+            <button type="button" className="textlink" onClick={restart}>{t('Ricomincia', 'Start over')}</button></p>
+        )}
         {step === 0 && (
           <>
             <div className="field" data-invalid={(showErrors && !draft.name.trim()) || undefined}>
@@ -95,7 +106,7 @@ export function Wizard({ initial, profile, onSave }: { initial: UseCase; profile
 
         <div className="actions">
           <button type="submit" className="button">{step === STEPS.length - 1 ? t('Vedi il risultato', 'See the result') : t('Continua', 'Continue')}</button>
-          {step > 0 && <button type="button" className="button quiet" onClick={back}>{t('Indietro', 'Back')}</button>}
+          {step > 0 && <button type="button" className="button quiet" onClick={() => goTo(step - 1)}>{t('Indietro', 'Back')}</button>}
         </div>
       </form>
       <aside aria-label={t('Esito provvisorio', 'Provisional outcome')}>
