@@ -28,6 +28,7 @@ Il report si stampa o si salva in PDF.
 | **Tutto nel browser** | Nessun account, nessun server: le risposte non lasciano il dispositivo |
 | **Dati Istat come contesto, non come voto** | La v2 confrontava con benchmark senza fonte. Istat misura l'adozione, non la maturità: usarla come punteggio sarebbe scorretto |
 | **Pesi e soglie dichiarati** | Sono una scelta mia, non uno standard. Il report avvisa quando il risultato è vicino alla soglia |
+| **Due risposte che bloccano** | Se i dati non ci sono o il lavoro va ripensato, il resto non può compensare |
 | **Da Streamlit a React** | La demo andava in sleep e i dati passavano dal server, contrariamente a quanto dichiarato |
 
 ## Che cosa è cambiato dalla v2
@@ -45,6 +46,12 @@ npm test
 ```
 
 In [`evals/cases.json`](evals/cases.json) ci sono 24 casi di riferimento con l'esito atteso. Li ho scritti insieme alle regole: controllano che restino coerenti a ogni modifica, **non misurano l'accuratezza rispetto al giudizio di un giurista**. Una revisione esterna è il prossimo passo.
+
+## Sicurezza
+
+- Nessun server e nessun account: le risposte restano nel browser. La build include una Content Security Policy che blocca script esterni e connessioni in uscita.
+- I file importati vengono controllati campo per campo, con un limite di dimensione.
+- In CI le GitHub Actions sono bloccate al commit esatto e Dependabot propone gli aggiornamenti.
 
 ## Aggiornamento delle norme
 
