@@ -8,6 +8,7 @@ export interface AppState {
   cases: UseCase[];
 }
 
+// Il prefisso è il vecchio nome dell'app: cambiarlo farebbe perdere i progetti già salvati.
 const KEY = 'vaglio:v1';
 const DRAFT_KEY = 'vaglio:bozza';
 /** Limiti per i file importati: ben oltre l'uso normale, ma evitano di bloccare la pagina. */

@@ -14,11 +14,11 @@ export function Home({ hasCases }: { hasCases: boolean }) {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <h1>{t('Passa al vaglio i tuoi progetti AI prima di investirci', 'Sift your AI projects before you invest in them')}</h1>
+          <h1>{t('Non è tutto oro quel che è AI', 'All that’s AI is not gold')}</h1>
           <p className="lead">
             {t(
-              'Rispondi a poche domande su un’idea concreta. Scopri che rischio ha per l’AI Act, se conviene farla ora e che cosa fare nei prossimi 90 giorni.',
-              'Answer a few questions about a concrete idea. Find out its AI Act risk, whether it is worth doing now, and what to do in the next 90 days.',
+              'Passa al setaccio le tue idee e trova quelle che valgono. Con poche domande scopri che rischio hanno per l’AI Act, se conviene partire ora e che cosa fare nei prossimi 90 giorni.',
+              'Sift your ideas and find the ones worth pursuing. A few questions tell you their AI Act risk, whether to start now, and what to do in the next 90 days.',
             )}
           </p>
           <div className="actions">
@@ -28,7 +28,7 @@ export function Home({ hasCases }: { hasCases: boolean }) {
         </div>
         <div className="demo">
           <fieldset className="demo-picker">
-            <legend>{t('Prova con un esempio', 'Try an example')}</legend>
+            <legend>{t('Klondike: scegli un’idea da setacciare', 'Klondike: pick an idea to sift')}</legend>
             {EXAMPLES.map((e, i) => (
               <label key={e.useCase.id}>
                 <input type="radio" name="example" checked={i === index} onChange={() => setIndex(i)} />

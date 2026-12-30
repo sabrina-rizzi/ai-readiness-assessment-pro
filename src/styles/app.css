@@ -7,6 +7,10 @@
   --line: #c3cfd3;
   --petrol: #12444f;
   --brass: #a67c1e;
+  --gold: #d9a62e;
+  --gold-light: #f6dc8b;
+  --gold-dark: #8a6412;
+  --gold-wash: #f8eed3;
   --prohibited: #a11d3a;
   --high: #b44a10;
   --transparency: #28619b;
@@ -32,7 +36,15 @@ main:focus, h1:focus { outline: none; }
 .skip:focus { left: 1rem; top: 0.5rem; z-index: 2; background: var(--panel); padding: 0.5rem 1rem; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; max-width: 74rem; margin: 0 auto; padding: 1.1rem 1.25rem; }
-.brand { font: 800 1.35rem/1 var(--display); font-stretch: 122%; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; font: 760 1.65rem/1 var(--display); font-stretch: 100%; letter-spacing: -0.015em; color: var(--ink); text-decoration: none; }
+.logo { width: 1.7rem; height: 2.25rem; overflow: visible; }
+.logo .rim { fill: none; stroke: var(--petrol); stroke-width: 4.5; stroke-linecap: round; }
+.logo .wires { stroke: var(--brass); stroke-width: 1.2; }
+.brand:hover .logo, .brand:focus-visible .logo { animation: sift 0.5s ease-in-out; transform-origin: 40% 90%; }
+.brand:hover .hop, .brand:focus-visible .hop { animation: hop 0.5s ease-out; }
+@keyframes sift { 20%, 60% { transform: rotate(-7deg); } 40%, 80% { transform: rotate(7deg); } }
+@keyframes hop { 45% { transform: translateY(-7px); } }
+::selection { background: var(--gold-light); color: var(--ink); }
 .top nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-left: auto; }
 .top nav a { color: var(--ink); text-decoration: none; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
 .top nav a:hover, .top nav a[aria-current] { border-color: var(--brass); }
@@ -81,7 +93,20 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--petrol); width
 .mesh .frame { fill: none; stroke: var(--brass); stroke-width: 2.5; stroke-linejoin: round; }
 .mesh .tray { fill: #ecdfbf; }
 .mesh .wires { stroke: var(--brass); stroke-width: 1; opacity: 0.75; fill: none; }
-.mesh .grain { fill: var(--c); animation: drop 0.45s cubic-bezier(0.4, 0, 0.7, 1) both; }
+.nugget .body { fill: var(--gold); stroke: var(--gold-dark); stroke-width: 0.12; stroke-linejoin: round; }
+.nugget .light { fill: var(--gold-light); }
+.nugget .shade { fill: #b17f17; }
+.nugget.stone .body { fill: #7d8a8f; stroke: #4b5a60; }
+.nugget.stone .light { fill: #a7b2b6; }
+.nugget.stone .shade { fill: #5f6d72; }
+.mesh .shine { fill: var(--brass); animation: shine 0.5s calc(var(--i) * 0.18s + 0.45s) ease-out both; }
+@keyframes shine { from { opacity: 0; } to { opacity: 1; } }
+/* Il pezzo cade attraverso i setacci uno dopo l'altro, fino a quello che lo ferma. */
+.mesh .grain { animation: drop 0.45s calc(var(--i) * 0.18s) cubic-bezier(0.4, 0, 0.7, 1) both; }
+.mesh .passing { opacity: 0; animation: pass 0.34s calc(var(--i) * 0.18s) linear; }
+.layer.passed .mesh .frame, .layer.passed .mesh .wires { animation: shake 0.3s calc(var(--i) * 0.18s + 0.12s) ease-in-out; }
+@keyframes pass { from { transform: translateY(-46px); opacity: 0; } 25%, 75% { opacity: 1; } to { transform: translateY(44px); opacity: 0; } }
+@keyframes shake { 25%, 75% { transform: translateX(-2.5px); } 50% { transform: translateX(2.5px); } }
 @keyframes drop { from { transform: translateY(-46px); opacity: 0; } 70% { transform: translateY(0); opacity: 1; } 85% { transform: translateY(-4px); } to { transform: translateY(0); } }
 .sieve.compact .layer { grid-template-columns: 6.5rem 1fr; gap: 0.9rem; min-height: 3.6rem; }
 .sieve.compact h3 { font-size: 1rem; }
@@ -173,7 +198,7 @@ td { min-width: 8rem; font-variant-numeric: tabular-nums; }
 .num.transparency { --c: var(--transparency); }
 .num.minimal { --c: var(--minimal); }
 .matrix { margin: 0; display: grid; gap: 0.75rem; }
-.plot { position: relative; aspect-ratio: 1.15; background: linear-gradient(var(--line), var(--line)) 50% 50% / 1.5px 100% no-repeat, linear-gradient(var(--line), var(--line)) 50% 50% / 100% 1.5px no-repeat, var(--panel); border-radius: 18px; }
+.plot { position: relative; aspect-ratio: 1.15; background: linear-gradient(var(--line), var(--line)) 50% 50% / 1.5px 100% no-repeat, linear-gradient(var(--line), var(--line)) 50% 50% / 100% 1.5px no-repeat, linear-gradient(var(--gold-wash), var(--gold-wash)) 100% 0 / 50% 50% no-repeat, var(--panel); border-radius: 18px; }
 .points { position: absolute; inset: 1.6rem; }
 .points .num { position: absolute; transform: translate(-50%, 50%); box-shadow: 0 0 0 2px var(--panel); }
 .q { position: absolute; color: var(--soft); font-size: 0.95rem; max-width: 45%; }
@@ -233,5 +258,6 @@ figcaption { color: var(--soft); font-size: 0.98rem; }
   .layer, .plan li, .obligations li, table { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   .layer h3 { break-after: auto; } /* l'ultimo setaccio non deve trascinare con sé la sezione dopo */
+  .mesh * { animation: none !important; }
   .bar, .num, .mesh *, .tag, .plan h3 { print-color-adjust: exact; }
 }

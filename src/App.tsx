@@ -4,6 +4,7 @@ import { Method } from './components/Method';
 import { Portfolio } from './components/Portfolio';
 import { ProfileForm } from './components/ProfileForm';
 import { Report } from './components/Report';
+import { Logo } from './components/Sieve';
 import { Wizard } from './components/Wizard';
 import { EXAMPLES, PRODUCT_NAME } from './content';
 import { clearDraft, load, loadDraft, save, type AppState } from './domain/storage';
@@ -85,7 +86,7 @@ export function App() {
         {it ? 'Vai al contenuto' : 'Skip to content'}
       </a>
       <header className="top">
-        <a className="brand" href="#/">{PRODUCT_NAME}</a>
+        <a className="brand" href="#/"><Logo />{PRODUCT_NAME}</a>
         <nav aria-label={it ? 'Principale' : 'Main'}>
           {nav.map(([path, label]) => (
             <a key={path} href={`#/${path}`} aria-current={page === path ? 'page' : undefined}>{label}</a>

@@ -1,8 +1,8 @@
-# Vaglio
+# Pepita
 
-**Valuta un progetto AI prima di investirci.** Rispondi a poche domande su un'idea concreta e ottieni il livello di rischio secondo l'AI Act, la priorità rispetto agli altri progetti e un piano a 90 giorni.
+**Non è tutto oro quel che è AI.** Pepita passa al setaccio i progetti AI di una piccola impresa, prima che ci investa. Rispondi a poche domande su un'idea concreta e ottieni il livello di rischio secondo l'AI Act, la priorità rispetto agli altri progetti e un piano a 90 giorni.
 
-> *Sift an AI project before investing in it: AI Act risk level, priority and a 90-day plan. The app is available in Italian and English.*
+> *All that's AI is not gold. Sift an AI project before investing in it: AI Act risk level, priority and a 90-day plan. The app is available in Italian and English.*
 
 ![La pagina iniziale con i quattro setacci del rischio](docs/home.png)
 
@@ -36,6 +36,7 @@ Il report si stampa o si salva in PDF.
 - La governance debole ora genera sempre un'azione: prima un nome sbagliato nel codice la escludeva dalle raccomandazioni.
 - La scala va davvero da 0 a 100: prima il minimo possibile era 17.
 - Le sanzioni sono distinte per tipo di violazione: il 7% riguarda solo le pratiche vietate.
+- Il nome: durante lo sviluppo la versione 3 si chiamava Vaglio. Resta solo nella chiave di salvataggio, per non perdere i progetti già inseriti.
 - Le regole tengono conto del Regolamento (UE) 2026/1744, che ha modificato l'AI Act.
 - Gli esempi sono dichiaratamente inventati e non citano aziende reali.
 

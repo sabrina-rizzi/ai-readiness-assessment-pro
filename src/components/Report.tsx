@@ -58,7 +58,7 @@ export function Report({ useCase, profile, onRemove }: { useCase: UseCase; profi
 
       <section>
         <h2>{t('Perché questo livello di rischio', 'Why this risk level')}</h2>
-        <Sieve trace={result.trace} />
+        <Sieve trace={result.trace} shine={priority.verdict === 'start'} />
         {result.toVerify.length > 0 && (
           <div className="verify">
             <h3>{t('Da verificare', 'To check')}</h3>

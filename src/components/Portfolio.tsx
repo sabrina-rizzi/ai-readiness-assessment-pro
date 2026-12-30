@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { LEVEL_NAME, VERDICT } from '../content';
+import { LEVEL_NAME, VERDICT, OBSTACLE } from '../content';
 import { classify } from '../domain/classify';
-import { prioritize, type Verdict } from '../domain/priority';
+import { mainObstacle, prioritize, type Verdict } from '../domain/priority';
 import { clearDraft, initialState, MAX_IMPORT_BYTES, mergeImport, type AppState } from '../domain/storage';
 import type { Profile } from '../domain/types';
 import { useT } from '../i18n';
@@ -29,7 +29,7 @@ export function Portfolio({ state, onReplace }: { state: AppState; onReplace: (s
     const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'vaglio-progetti.json';
+    link.download = 'pepita-progetti.json';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -95,6 +95,7 @@ export function Portfolio({ state, onReplace }: { state: AppState; onReplace: (s
               <a href={`#/progetto/${useCase.id}`}>{useCase.name}</a>
               <strong>{t(VERDICT[priority.verdict].name)}</strong>
               <small>{t(LEVEL_NAME[level])}{level !== 'prohibited' && t(`, beneficio ${priority.value}, facilità di avvio ${priority.feasibility}`, `, benefit ${priority.value}, ease of starting ${priority.feasibility}`)}</small>
+              {priority.verdict === 'prepare' && <small>{t('Frena soprattutto: ', 'Main obstacle: ')}{t(OBSTACLE[mainObstacle(useCase, state.profile)])}</small>}
             </li>
           ))}
         </ol>

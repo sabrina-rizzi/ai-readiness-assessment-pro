@@ -1,4 +1,4 @@
-import type { Verdict } from './domain/priority';
+import type { Obstacle, Verdict } from './domain/priority';
 import {
   tx, type Area, type Decision, type Exposure, type Level, type PersonalData, type Pillar, type Profiling,
   type RedFlag, type Role, type Score, type Sector, type Size, type Text, type UseCase,
@@ -11,7 +11,7 @@ export interface Option<T extends string | number> {
   hint?: Text;
 }
 
-export const PRODUCT_NAME = 'Vaglio';
+export const PRODUCT_NAME = 'Pepita';
 
 export const LEVEL_NAME: Record<Level, Text> = {
   prohibited: tx('Vietato', 'Prohibited'),
@@ -23,6 +23,12 @@ export const LEVEL_NAME: Record<Level, Text> = {
 export const SCORE_NAME: Record<'value' | 'feasibility', { name: Text; meaning: Text }> = {
   value: { name: tx('Beneficio atteso', 'Expected benefit'), meaning: tx('Quanto ti conviene, se funziona.', 'How much you gain if it works.') },
   feasibility: { name: tx('Facilità di avvio', 'Ease of starting'), meaning: tx('Quanto è semplice partire adesso.', 'How easy it is to start now.') },
+};
+
+export const OBSTACLE: Record<Obstacle, Text> = {
+  dataReady: tx('i dati non sono pronti', 'the data is not ready'),
+  simplicity: tx('l’inserimento nel lavoro di oggi', 'fitting it into today’s work'),
+  readiness: tx('la preparazione dell’azienda', 'company readiness'),
 };
 
 export const VERDICT: Record<Verdict, { name: Text; why: Text }> = {

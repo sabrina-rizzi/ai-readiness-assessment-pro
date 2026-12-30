@@ -60,7 +60,7 @@ const join = (parts: Text[]): Text => ({
 
 /**
  * Classifica un caso d'uso con regole deterministiche: stesse risposte, stesso esito.
- * I quattro livelli si controllano dal più grave al meno grave, come i setacci di un vaglio.
+ * I quattro livelli si controllano dal più grave al meno grave, come setacci sempre più fitti.
  * È un orientamento iniziale, non un parere legale.
  */
 export function classify(useCase: UseCase, sector: Sector | null = null): Classification {
