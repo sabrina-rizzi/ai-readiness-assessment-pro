@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import cases from '../../evals/cases.json';
 import { classify } from './classify';
 import { buildPlan } from './plan';
-import { prioritize, readiness } from './priority';
+import { feasibilityWeights, prioritize, readiness } from './priority';
+import { LAW_CHANGES, REVIEW_AFTER_DAYS, RULES_CHECKED_ON, rulesNeedReview } from './sources';
 import type { Level, Profile, Score, UseCase } from './types';
 import { emptyProfile, emptyUseCase } from './useCase';
 
@@ -77,6 +78,25 @@ describe('priorità', () => {
     // Stesso criterio del numero mostrato: 45 è già vicino a 50.
     const stock = make({ impact: 3, frequency: 2, dataReady: 2, simplicity: 1 });
     expect(prioritize(stock, 'minimal', profileWith(1))).toMatchObject({ feasibility: 45, verdict: 'prepare', borderline: true });
+  });
+});
+
+describe('pesi e aggiornamento delle norme', () => {
+  it('i pesi mostrati sommano sempre a 100', () => {
+    for (const hasProfile of [true, false]) {
+      const total = Object.values(feasibilityWeights(hasProfile)).reduce((a, b) => a + b, 0);
+      expect(total).toBeCloseTo(1);
+    }
+  });
+  it('avvisa solo quando la verifica è troppo vecchia', () => {
+    const after = (days: number) => new Date(Date.parse(RULES_CHECKED_ON) + days * 86_400_000).toISOString().slice(0, 10);
+    expect(rulesNeedReview(after(0))).toBe(false);
+    expect(rulesNeedReview(after(REVIEW_AFTER_DAYS))).toBe(false);
+    expect(rulesNeedReview(after(REVIEW_AFTER_DAYS + 1))).toBe(true);
+  });
+  it('il registro normativo è in ordine di data, senza doppioni', () => {
+    const dates = LAW_CHANGES.map((c) => c.date);
+    expect(dates).toEqual([...new Set(dates)].sort());
   });
 });
 

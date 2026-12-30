@@ -3,9 +3,9 @@ import { LEVEL_NAME, PRODUCT_NAME, VERDICT } from '../content';
 import { classify } from '../domain/classify';
 import { buildPlan } from '../domain/plan';
 import { prioritize, readiness } from '../domain/priority';
-import { article, RULES_CHECKED_ON } from '../domain/sources';
+import { article, RULES_CHECKED_ON, rulesNeedReview } from '../domain/sources';
 import type { Profile, UseCase } from '../domain/types';
-import { useDate, useT } from '../i18n';
+import { localToday, useDate, useT } from '../i18n';
 import { Context } from './Context';
 import { Scores } from './Scores';
 import { Sieve } from './Sieve';
@@ -17,7 +17,7 @@ export function Report({ useCase, profile, onRemove }: { useCase: UseCase; profi
   const result = classify(useCase, profile.sector);
   const priority = prioritize(useCase, result.level, profile);
   const plan = buildPlan(useCase, result, priority, profile);
-  const today = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-GG, ora locale
+  const today = localToday();
   const obligations = [...result.obligations].sort((a, b) => a.from.localeCompare(b.from));
   const phases = [t('Primi 30 giorni', 'First 30 days'), t('Giorni 31-60', 'Days 31-60'), t('Giorni 61-90', 'Days 61-90')];
   const prohibited = result.level === 'prohibited';
@@ -35,6 +35,9 @@ export function Report({ useCase, profile, onRemove }: { useCase: UseCase; profi
         </dl>
         {!prohibited && <a className="no-print" href="#/metodo">{t('Come si calcolano i punteggi', 'How the scores are calculated')}</a>}
         {priority.borderline && <p className="note">{t('Il risultato è vicino alla soglia: una sola risposta diversa può cambiare la priorità.', 'The result is close to the threshold: a single different answer could change the priority.')}</p>}
+        {rulesNeedReview(today) && (
+          <p className="note">{t(`Regole verificate l’ultima volta il ${date(RULES_CHECKED_ON)}: controlla se nel frattempo la legge è cambiata.`, `Rules last checked on ${date(RULES_CHECKED_ON)}: see whether the law has changed since.`)}</p>
+        )}
         {!prohibited && readiness(profile) === null && (
           <p className="note">{t('La facilità di avvio non tiene ancora conto della tua azienda.', 'Ease of starting does not yet reflect your company.')} <a href="#/azienda">{t('Completa il profilo', 'Complete the profile')}</a></p>
         )}

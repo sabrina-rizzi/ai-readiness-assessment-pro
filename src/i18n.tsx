@@ -10,6 +10,10 @@ export function useT() {
     typeof text === 'string' ? (lang === 'en' && en !== undefined ? en : text) : text[lang];
 }
 
+/** Oggi nel fuso orario di chi usa l'app, come AAAA-MM-GG. */
+export const localToday = (): string => new Date().toLocaleDateString('sv-SE');
+export const percent = (weight: number): string => `${Math.round(weight * 100)}%`;
+
 export function useDate() {
   const lang = useContext(LangContext);
   const format = new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

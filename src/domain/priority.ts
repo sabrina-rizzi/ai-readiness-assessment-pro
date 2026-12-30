@@ -18,6 +18,14 @@ export interface Priority {
   borderline: boolean;
 }
 
+/** Pesi usati davvero: senza profilo aziendale quello della preparazione si ridistribuisce sulle altre due voci. */
+export function feasibilityWeights(hasProfile: boolean) {
+  const w = WEIGHTS.feasibility;
+  if (hasProfile) return w;
+  const rest = w.dataReady + w.simplicity;
+  return { dataReady: w.dataReady / rest, simplicity: w.simplicity / rest, readiness: 0 };
+}
+
 const percent = (score: Score | null): number => ((score ?? 0) / 3) * 100;
 
 /** Media dei sei pilastri, 0-100. Restituisce null finché il profilo non è completo. */
@@ -38,11 +46,9 @@ export function gaps(profile: Profile): Pillar[] {
 export function prioritize(useCase: UseCase, level: Level, profile: Profile): Priority {
   const value = percent(useCase.impact) * WEIGHTS.value.impact + percent(useCase.frequency) * WEIGHTS.value.frequency;
 
-  const w = WEIGHTS.feasibility;
   const ready = readiness(profile);
-  const own = percent(useCase.dataReady) * w.dataReady + percent(useCase.simplicity) * w.simplicity;
-  // Senza profilo aziendale il peso della readiness si ridistribuisce sulle altre due voci.
-  const feasibility = ready === null ? own / (w.dataReady + w.simplicity) : own + ready * w.readiness;
+  const w = feasibilityWeights(ready !== null);
+  const feasibility = percent(useCase.dataReady) * w.dataReady + percent(useCase.simplicity) * w.simplicity + (ready ?? 0) * w.readiness;
 
   const worthIt = value >= THRESHOLD;
   const feasible = feasibility >= THRESHOLD;
